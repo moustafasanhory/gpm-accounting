@@ -1805,7 +1805,7 @@ var _sbUser = null;
 var _SB2_URL = 'https://dudpsvamkgickjuvyyvk.supabase.co';
 var _SB2_KEY = 'sb_publishable_-NYrxVj15_ST0-Q6gOjcpA_OxEY1n_r';
 var _sb2     = null;
-var _SB2_TABLES = { 'Credit_Card_Receipt': true, 'Daily_Invoice': true };
+var _SB2_TABLES = { 'Credit_Card_Receipt': true, 'Daily_Invoice': true, 'head_office_collection_Owner_Intrest_Diff': true, 'head_office_collection_other': true };
 window._sb2Ready = false; // true only after a successful project-2 sign-in
 function _sbFor(table){ return (_sb2 && _SB2_TABLES[table]) ? _sb2 : _sb; }
 
@@ -3394,7 +3394,7 @@ window.spAddInlineRow = function(ctx){
       <button class="gpm-si" onclick="openDailyInvoicePage()"><span class="si-ico">📁</span>Daily Invoice</button>
       <button class="gpm-si" onclick="openElectricityInvoicePage()"><span class="si-ico">📁</span>Electricity Charge Invoice</button>
       <button class="gpm-si" onclick="openWaterInvoicePage()"><span class="si-ico">📁</span>Water Charge Invoice</button>
-      <button class="gpm-si" onclick="openHeadOfficeCollectionPage()"><span class="si-ico">📁</span>Head Office Collection</button>
+      <button class="gpm-si" onclick="openHeadOfficeCollectionOwnerPage()"><span class="si-ico">📁</span>Head Office Collection</button>
       <button class="gpm-si" onclick="openCustomerSearchPage()"><span class="si-ico">📁</span>Customer Search</button>
       <div class="gpm-sdiv"></div>
       <div class="gpm-sl" onclick="gpmSlToggle(this)"><span class="si-ico">💳</span>Payment Audit<span class="sl-arr">▼</span></div>
@@ -5912,7 +5912,7 @@ gpmToggle = function(){
    ─ Also corrects margin-left and forces correct stacking on mobile.
 ═════════════════════════════════════════════════════════ */
 (function(){
-  const ALL_PAGE_IDS = ['posPage','apPage','scPage','empPage','vendorPage','custPage','ccPage','openingBalancePage','chartOfAccountsPage','currencyExchangePage','itemsPage','journalVoucherPage','accountStatementPage','accountBalancePage','interCompanyPage','assetRegisterPage','runDepreciationPage','assetsHistoryPage','albarakaBankStmtPage','cib1BankStmtPage','cib2BankStmtPage','cib3BankStmtPage','qnb1BankStmtPage','qnb2BankStmtPage','qnb3BankStmtPage','qnb4BankStmtPage','qnb5BankStmtPage','adib1BankStmtPage','adib2BankStmtPage','bankReconciliationPage','bankJournalVoucherPage','bankPositionPage','outgoingChequePage','vendorsInvoicePage','vendorsContractsPage','downPaymentPage','expensesAccrualPage','vendorStatementPage','vendorBalancePage','attendanceSheetPage','contractSocialInsurancePage','fnbAuditPage','addDeductionTaxPage','salaryStatementPage','salaryPayslipPage','employeeLoanPage','outOfSourceIBSPage','socialInsurancePage','incomeTaxPage','uploadDataPage','dailyInvoicePage','electricityInvoicePage','waterInvoicePage','headOfficeCollectionPage','customerSearchPage','cashWitnessPage','creditCardReceiptPage','generalCashierPage','creditCardByDatePage','creditCardByCashierPage','creditCardDiffByBankPage','checkUnderCollectionPage','depositPage','salesTaxPage','incentivePage','miscellaneousPage','proShopPage','laundryPage','cashReceiptPage','dutyPage','maintenanceRequestPage','ticket25Page','ticket20Page','ticket10Page','purchasingOrderPage','purchasingRequestPage','goodsReceiptPage','goodsIssuePage','itemMovementPage','storesMovementPage','storesConsumptionPage','transferItemPage','storesBalancePage','cashRevenuePage','cashDepositAtBankPage','otherCashReceiptPage','duesFromOwnerPage','houseFundPage','cashExpensesPage','advancedPaymentCashPage','employeeLoanCashPage','distributionPage','cashInventoryPage','denominationOfCurrencyPage','backUpPage','compactRepairPage','shiftPage','trialBalancePage','dailyWorkSheetPage','sisterCompanyPage','otherActivityPage','logOutPage','chequePage'];
+  const ALL_PAGE_IDS = ['posPage','apPage','scPage','empPage','vendorPage','custPage','ccPage','openingBalancePage','chartOfAccountsPage','currencyExchangePage','itemsPage','journalVoucherPage','accountStatementPage','accountBalancePage','interCompanyPage','assetRegisterPage','runDepreciationPage','assetsHistoryPage','albarakaBankStmtPage','cib1BankStmtPage','cib2BankStmtPage','cib3BankStmtPage','qnb1BankStmtPage','qnb2BankStmtPage','qnb3BankStmtPage','qnb4BankStmtPage','qnb5BankStmtPage','adib1BankStmtPage','adib2BankStmtPage','bankReconciliationPage','bankJournalVoucherPage','bankPositionPage','outgoingChequePage','vendorsInvoicePage','vendorsContractsPage','downPaymentPage','expensesAccrualPage','vendorStatementPage','vendorBalancePage','attendanceSheetPage','contractSocialInsurancePage','fnbAuditPage','addDeductionTaxPage','salaryStatementPage','salaryPayslipPage','employeeLoanPage','outOfSourceIBSPage','socialInsurancePage','incomeTaxPage','uploadDataPage','dailyInvoicePage','electricityInvoicePage','waterInvoicePage','headOfficeCollectionPage','headOfficeCollectionOwnerPage','headOfficeCollectionOtherPage','customerSearchPage','cashWitnessPage','creditCardReceiptPage','generalCashierPage','creditCardByDatePage','creditCardByCashierPage','creditCardDiffByBankPage','checkUnderCollectionPage','depositPage','salesTaxPage','incentivePage','miscellaneousPage','proShopPage','laundryPage','cashReceiptPage','dutyPage','maintenanceRequestPage','ticket25Page','ticket20Page','ticket10Page','purchasingOrderPage','purchasingRequestPage','goodsReceiptPage','goodsIssuePage','itemMovementPage','storesMovementPage','storesConsumptionPage','transferItemPage','storesBalancePage','cashRevenuePage','cashDepositAtBankPage','otherCashReceiptPage','duesFromOwnerPage','houseFundPage','cashExpensesPage','advancedPaymentCashPage','employeeLoanCashPage','distributionPage','cashInventoryPage','denominationOfCurrencyPage','backUpPage','compactRepairPage','shiftPage','trialBalancePage','dailyWorkSheetPage','sisterCompanyPage','otherActivityPage','logOutPage','chequePage'];
 
   let _syncing = false;
 
@@ -15118,6 +15118,7 @@ const GPM_PAGES = {
     "lsKey": "gpm_dailyInvoice_records",
     "prefix": "dailyInvoice",
     "sbTable": "Daily_Invoice",
+    "autoTotal": {"total":"Total","qty":"QTY","price":"Price"},
     "schemaFixed": ["id","created_at","Check_No","Service","Type_Revenue","QTY","Unit","Customer","Date","Price","Total","Payment_Methods","Cashier","Description","Action","Void","Notes","Cheque_Numer","Bank","Cheque_Date","Visa_Receipt","Visa_Batch"],
     "fields": ["Date","Customer","Service","Type_Revenue","Check_No","QTY","Unit","Price","Total","Payment_Methods","Cashier","Cheque_Numer","Bank","Cheque_Date","Visa_Receipt","Visa_Batch","Action","Void","Description","Notes"],
     "sections": [
@@ -15253,6 +15254,46 @@ const GPM_PAGES = {
       "Cost Center",
       "Status"
     ]
+  },
+  "headOfficeCollectionOwnerPage": {
+    "icon": "📊",
+    "titleAr": "تحصيل المركز الرئيسي — فروق فوائد المالك",
+    "titleEn": "Head Office Collection — Owner Interest Diff",
+    "color1": "#6d28d9",
+    "color2": "#7c3aed",
+    "lsKey": "gpm_headOfficeCollectionOwner_records",
+    "prefix": "headOfficeCollectionOwner",
+    "sbTable": "head_office_collection_Owner_Intrest_Diff",
+    "legacyLsKey": "gpm_headOfficeCollection_records",
+    "schemaFixed": ["id","created_at","Check_Number","Customer_Name","Unit","Date","QTY","Price","Total","Payment_method","Cashier","Service","Service_Type","Cheque_Numer","Bank","Cheque_Date","Visa_Receipt","Visa_Batch"],
+    "autoTotal": {"total":"Total","qty":"QTY","price":"Price"},
+    "tabs": [
+      {"label":"Owner Interest Diff","icon":"📊","pid":"headOfficeCollectionOwnerPage"},
+      {"label":"Other","icon":"🏢","pid":"headOfficeCollectionOtherPage"}
+    ],
+    "fields": ["Date","Customer_Name","Service","Service_Type","Check_Number","QTY","Unit","Price","Total","Payment_method","Cashier","Bank","Cheque_Numer","Cheque_Date","Visa_Receipt","Visa_Batch"],
+    "sections": [["📄","بيانات التحصيل"],["🔢","الأرقام والمبالغ"],["💳","السداد"],["🧾","شيك / فيزا"]],
+    "columns": ["Date","Customer Name","Service","Service Type","Check Number","QTY","Unit","Price","Total","Payment Method","Cashier","Bank","Cheque Numer","Cheque Date","Visa Receipt","Visa Batch"]
+  },
+  "headOfficeCollectionOtherPage": {
+    "icon": "🏢",
+    "titleAr": "تحصيل المركز الرئيسي — أخرى",
+    "titleEn": "Head Office Collection — Other",
+    "color1": "#0f766e",
+    "color2": "#0d9488",
+    "lsKey": "gpm_headOfficeCollectionOther_records",
+    "prefix": "headOfficeCollectionOther",
+    "sbTable": "head_office_collection_other",
+    "legacyLsKey": "gpm_headOfficeCollection_records",
+    "schemaFixed": ["id","created_at","Check_Number","Customer_Name","Unit","Date","QTY","Price","Total","Payment_method","Cashier","Service","Service_Type","Cheque_Numer","Bank","Cheque_Date","Visa_Receipt","Visa_Batch"],
+    "autoTotal": {"total":"Total","qty":"QTY","price":"Price"},
+    "tabs": [
+      {"label":"Owner Interest Diff","icon":"📊","pid":"headOfficeCollectionOwnerPage"},
+      {"label":"Other","icon":"🏢","pid":"headOfficeCollectionOtherPage"}
+    ],
+    "fields": ["Date","Customer_Name","Service","Service_Type","Check_Number","QTY","Unit","Price","Total","Payment_method","Cashier","Bank","Cheque_Numer","Cheque_Date","Visa_Receipt","Visa_Batch"],
+    "sections": [["📄","بيانات التحصيل"],["🔢","الأرقام والمبالغ"],["💳","السداد"],["🧾","شيك / فيزا"]],
+    "columns": ["Date","Customer Name","Service","Service Type","Check Number","QTY","Unit","Price","Total","Payment Method","Cashier","Bank","Cheque Numer","Cheque Date","Visa Receipt","Visa Batch"]
   },
   "customerSearchPage": {
     "icon": "🔍",
@@ -17766,6 +17807,7 @@ const GPM_PAGES = {
     <input type="file" id="${px}UploadInput" accept=".xlsx,.xls,.csv" style="display:none" onchange="GPM.importXL('${pid}', this)">
     <button class="fs-btn fs-btn-light" onclick="GPM.closePage('${pid}')">✕ إغلاق</button>
   </div>
+  ${_gpmTabsHtml(pid, cfg)}
   <div class="fs-toolbar">
     <input class="fs-search" id="${px}Search" type="text" placeholder="🔍 بحث..." oninput="GPM.render('${pid}')">
   </div>
@@ -17819,9 +17861,11 @@ const GPM_PAGES = {
     return (fields||[]).some(f => rec[f] != null && String(rec[f]).trim() !== '');
   }
 
-  /* ═══ الفاتورة اليومية: الإجمالي = QTY × Price ═════════════════════════════
-     الحساب هنا عشري دقيق (مش float) عشان الرقم اللي يظهر في الصفحة يبقى بالظبط
-     نفس اللي القاعدة (numeric) بتحسبه: 0.1 × 3 = 0.3 مش 0.30000000000000004 */
+  /* ═══ الإجمالي المحسوب = QTY × Price ═══════════════════════════════════════
+     بتستخدمها الفاتورة اليومية وصفحات تحصيل المركز الرئيسي. كل صفحة بتحدد
+     cfg.autoTotal = {total, qty, price}. الحساب هنا عشري دقيق (مش float) عشان
+     الرقم اللي يظهر في الصفحة يبقى بالظبط نفس اللي القاعدة (numeric) بتحسبه:
+     0.1 × 3 = 0.3 مش 0.30000000000000004 */
   function _gpmDecParse(v){
     if(v == null) return null;
     const str = String(v).trim();
@@ -17856,35 +17900,34 @@ const GPM_PAGES = {
     return (neg ? '-' : '') + out;
   };
 
-  function _gpmDiTotal(rec){
-    if(!rec) return null;
-    return window.gpmDecMul(rec['QTY'], rec['Price']);
+  function _gpmAutoTotal(rec, at){
+    if(!rec || !at) return null;
+    return window.gpmDecMul(rec[at.qty], rec[at.price]);
   }
 
-  /* ستايل خانة الإجمالي المحسوبة — بيتضاف مرة واحدة على document.head
-     (بلوك الستايل الموجود في الملف بيتطبع في تقرير الطباعة بس، مش في الشاشة) */
-  function _gpmDiEnsureCss(){
-    if(document.getElementById('gpmDiTotalCss')) return;
+  /* ستايل خانة الإجمالي المحسوبة — بيتضاف مرة واحدة على document.head */
+  function _gpmAutoEnsureCss(){
+    if(document.getElementById('gpmAutoTotalCss')) return;
     const st = document.createElement('style');
-    st.id = 'gpmDiTotalCss';
+    st.id = 'gpmAutoTotalCss';
     st.textContent =
-      '#dailyInvoiceDrawer input.gpm-di-total-ro{background:#eef2f7!important;color:#0f172a!important;font-weight:700;cursor:default;border-color:#94a3b8!important;font-family:Space Mono,monospace;direction:ltr;text-align:left}' +
-      '#dailyInvoicePage td.gpm-di-total-cell{background:#eef2f7!important;color:#0f172a!important;font-weight:700;font-family:Space Mono,monospace;direction:ltr;text-align:left;cursor:default}';
+      'input.gpm-auto-total-ro{background:#eef2f7!important;color:#0f172a!important;font-weight:700;cursor:default;border-color:#94a3b8!important;font-family:Space Mono,monospace;direction:ltr;text-align:left}' +
+      'td.gpm-auto-total-cell{background:#eef2f7!important;color:#0f172a!important;font-weight:700;font-family:Space Mono,monospace;direction:ltr;text-align:left;cursor:default}';
     (document.head || document.documentElement).appendChild(st);
   }
 
-  /* في شاشة الإضافة/التعديل: الإجمالي بيتحسب لوحده وأول ما QTY أو Price يتغيروا، وخانته للقراءة بس */
-  function _gpmDiWireDrawer(px){
-    _gpmDiEnsureCss();
-    const qty = document.getElementById('pf_' + px + '_QTY');
-    const price = document.getElementById('pf_' + px + '_Price');
-    const total = document.getElementById('pf_' + px + '_Total');
+  /* في شاشة الإضافة/التعديل: الإجمالي بيتحسب لوحده أول ما الكمية أو السعر يتغيروا، وخانته للقراءة بس */
+  function _gpmAutoWireDrawer(px, at){
+    _gpmAutoEnsureCss();
+    const qty = document.getElementById('pf_' + px + '_' + at.qty);
+    const price = document.getElementById('pf_' + px + '_' + at.price);
+    const total = document.getElementById('pf_' + px + '_' + at.total);
     if(!total) return;
     total.readOnly = true;
     total.setAttribute('aria-readonly', 'true');
     total.tabIndex = -1;
-    total.classList.add('gpm-di-total-ro');
-    total.title = 'بيتحسب تلقائي = QTY × Price';
+    total.classList.add('gpm-auto-total-ro');
+    total.title = 'بيتحسب تلقائي = ' + at.qty + ' × ' + at.price;
     const lbl = total.parentNode && total.parentNode.querySelector('label');
     if(lbl && lbl.textContent.indexOf('🔒') < 0) lbl.textContent = lbl.textContent.trim() + ' 🔒';
     const sync = function(){
@@ -17897,6 +17940,34 @@ const GPM_PAGES = {
       el.addEventListener('change', sync);
     });
     sync();
+  }
+
+  /* شريط تابات جوه الصفحة — بنفس شكل تابات Point of Sales */
+  /* عدّاد قراءة فقط لبيانات الصفحة القديمة (محلي على الجهاز) — مش بيرفع ولا بينقل حاجة */
+  function _gpmLegacyN(cfg){
+    try { const a = JSON.parse(localStorage.getItem(cfg.legacyLsKey) || '[]'); return Array.isArray(a) ? a.length : 0; } catch(e){ return 0; }
+  }
+  function _gpmLegacyText(n){ return n > 0 ? ('بيانات الصفحة القديمة على الجهاز: ' + n + ' سجل') : 'لا توجد بيانات قديمة على الجهاز'; }
+  function _gpmLegacyColor(n){ return n > 0 ? '#b45309' : '#64748b'; }
+  function _gpmLegacySpan(cfg){
+    if(!cfg || !cfg.legacyLsKey) return '';
+    const n = _gpmLegacyN(cfg);
+    return '<span id="gpmLegacyCount_' + cfg.prefix + '" style="margin-inline-start:auto;align-self:center;padding:0 12px;font-size:12px;font-weight:600;color:' + _gpmLegacyColor(n) + '">' + _gpmLegacyText(n) + '</span>';
+  }
+  function _gpmRefreshLegacyCount(cfg){
+    if(!cfg || !cfg.legacyLsKey) return;
+    const el = document.getElementById('gpmLegacyCount_' + cfg.prefix);
+    if(!el) return;
+    const n = _gpmLegacyN(cfg);
+    el.textContent = _gpmLegacyText(n);
+    el.style.color = _gpmLegacyColor(n);
+  }
+
+  function _gpmTabsHtml(pid, cfg){
+    if(!cfg || !cfg.tabs || !cfg.tabs.length) return '';
+    return '<div class="pos-tabs" style="border-radius:0">' + cfg.tabs.map(function(t){
+      return '<button class="pos-tab' + (t.pid === pid ? ' active' : '') + '" onclick="GPM.openPage(\'' + t.pid + '\')">' + (t.icon ? t.icon + ' ' : '') + t.label + '</button>';
+    }).join('') + _gpmLegacySpan(cfg) + '</div>';
   }
 
   // Called on input/change of an inline cell. Debounced save.
@@ -17916,12 +17987,12 @@ const GPM_PAGES = {
     if(isDateTime) rec[field] = _gpmFromDatetimeLocal(value);
     else if(isNumeric) rec[field] = (value === '' ? null : value);
     else rec[field] = value;
-    // الفاتورة اليومية: أي تعديل في QTY أو Price يعيد حساب Total في نفس السجل
+    // أي تعديل في الكمية أو السعر يعيد حساب الإجمالي في نفس السجل
     // (والسجل كله بيتبعت للقاعدة، فالقيمة اللي على الشاشة هي اللي بتتحفظ)
-    if(pid === 'dailyInvoicePage' && (field === 'QTY' || field === 'Price')){
-      const _t = _gpmDiTotal(rec);
-      rec['Total'] = _t;
-      const _tCell = document.querySelector('[data-cell="' + px + '_' + id + '_Total"]');
+    if(cfg.autoTotal && (field === cfg.autoTotal.qty || field === cfg.autoTotal.price)){
+      const _t = _gpmAutoTotal(rec, cfg.autoTotal);
+      rec[cfg.autoTotal.total] = _t;
+      const _tCell = document.querySelector('[data-cell="' + px + '_' + id + '_' + cfg.autoTotal.total + '"]');
       if(_tCell){
         if(_tCell.tagName === 'INPUT') _tCell.value = (_t == null ? '' : _t);
         else _tCell.textContent = (_t == null ? '' : _t);
@@ -18043,11 +18114,11 @@ const GPM_PAGES = {
           const type = isDate ? 'date' : (isDateTime ? 'datetime-local' : (isNumeric ? 'number' : 'text'));
           const escVal = isDate ? _gpmToDateInput(v) : (isDateTime ? _gpmToDatetimeLocal(v) : _esc(v));
           const cellKey = px + '_' + r.id + '_' + f;
-          // الفاتورة اليومية: خلية الإجمالي محسوبة (QTY × Price) ومش بتتعدل بالكتابة
-          if(pid === 'dailyInvoicePage' && f === 'Total'){
-            _gpmDiEnsureCss();
-            const _tv = _gpmDiTotal(r);
-            return '<td class="gpm-di-total-cell" data-cell="' + cellKey + '" style="padding:6px" title="بيتحسب تلقائي = QTY × Price">' + _esc(_tv == null ? '' : _tv) + '</td>';
+          // خلية الإجمالي المحسوبة (QTY × Price) — مش بتتعدل بالكتابة
+          if(cfg.autoTotal && f === cfg.autoTotal.total){
+            _gpmAutoEnsureCss();
+            const _tv = _gpmAutoTotal(r, cfg.autoTotal);
+            return '<td class="gpm-auto-total-cell" data-cell="' + cellKey + '" style="padding:6px" title="بيتحسب تلقائي = ' + cfg.autoTotal.qty + ' × ' + cfg.autoTotal.price + '">' + _esc(_tv == null ? '' : _tv) + '</td>';
           }
           // Detect master-data field — use a searchable combobox
           const masterKey = window.MasterLookup && !(cfg.noLookup && cfg.noLookup.indexOf(f) >= 0) && window.MasterLookup.detectMaster(f);
@@ -18198,8 +18269,8 @@ const GPM_PAGES = {
         }
       });
     }
-    // الفاتورة اليومية: الإجمالي محسوب تلقائي وخانته للقراءة بس
-    if(pid === 'dailyInvoicePage') _gpmDiWireDrawer(px);
+    // الإجمالي المحسوب تلقائي (QTY × Price) وخانته للقراءة بس
+    if(cfg.autoTotal) _gpmAutoWireDrawer(px, cfg.autoTotal);
   }
 
   // ─── Drawer operations ───
@@ -18608,8 +18679,20 @@ const GPM_PAGES = {
     if(oldPg) oldPg.remove();
   }
 
+  /* صفحات التابات: قبل ما نفتح تاب، بنخفي التاب التاني — الاتنين full-screen
+     بنفس z-index، فلو الاتنين مفتوحين اللي في الـ DOM بعدهم بيغطي اللي قبله */
+  function _gpmHideTabSiblings(pid, cfg){
+    if(!cfg || !cfg.tabs) return;
+    cfg.tabs.forEach(function(t){
+      if(t.pid === pid) return;
+      const el = document.getElementById(t.pid);
+      if(el) el.style.display = 'none';
+    });
+  }
+
   function openPage(pid){
     const cfg = GPM_PAGES[pid]; if(!cfg) return;
+    _gpmHideTabSiblings(pid, cfg);
     if(typeof closeFlyout === 'function') closeFlyout();
     if(typeof isMobile === 'function' && isMobile() && typeof gpmMobClose === 'function') gpmMobClose();
 
@@ -18647,6 +18730,7 @@ const GPM_PAGES = {
     const topH  = mob ? 52 : 0;   // leave room for mobile top bar
     const pg = document.getElementById(pid);
     if(!pg) return;
+    try { const _lc = GPM_PAGES[pid]; if(_lc && _lc.legacyLsKey) _gpmRefreshLegacyCount(_lc); } catch(e){}
     // Set each property explicitly — avoids inset:0 shorthand conflicts
     pg.style.display     = 'block';
     pg.style.position    = 'fixed';
