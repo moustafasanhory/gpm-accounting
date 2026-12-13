@@ -17812,6 +17812,21 @@ const GPM_PAGES = {
     return o;
   }
 
+  /* سطر اتحفظ محلياً وماوصلش لتيرسو (الـ id بتاعه مؤقت ومش موجود على السيرفر)
+     مايتمسحش لما الصفحة تعيد القراءة — بنضيفه للمعروض لحد ما يتحفظ */
+  function _gpmKeepPending(pid, recs, inWindow){
+    const cfg=GPM_PAGES[pid]; if(!cfg || !cfg.tursoTable) return recs||[];
+    const out=recs||[];
+    const have={}; out.forEach(function(r){ have[String(r.id)]=1; });
+    const prev=_records[cfg.prefix]||[];
+    const keep=prev.filter(function(r){
+      if(!(Number(r.id)>1e12) || have[String(r.id)]) return false;
+      if(inWindow && !inWindow(r)) return false;
+      return true;
+    });
+    return keep.length ? out.concat(keep) : out;
+  }
+
   async function _sbPullRecords(pid){
     const cfg = GPM_PAGES[pid]; if(!cfg || (!cfg.sbTable && !cfg.tursoTable)) return;
     if(_sbLoaded[cfg.prefix]) return;
@@ -17821,7 +17836,7 @@ const GPM_PAGES = {
       if(!window._tursoSelect){ _sbLoaded[cfg.prefix] = true; return; }
       try {
         const res = await window._tursoSelect(cfg.tursoTable, { orderBy: { col: 'id', dir: 'ASC' } });
-        const recs = _gpmMapIn(cfg, (res && Array.isArray(res.rows)) ? res.rows : []);
+        const recs = _gpmKeepPending(pid, _gpmMapIn(cfg, (res && Array.isArray(res.rows)) ? res.rows : []));
         if(recs.length){
           _records[cfg.prefix] = recs;
           try { window.gpmCacheSet(cfg.lsKey, JSON.stringify(recs)); } catch(e){}
@@ -19067,7 +19082,11 @@ const GPM_PAGES = {
     /* لو القراءة فشلت مانمسحش اللي على الشاشة */
     if(rows){
       const fields=cfg.fields || [];
-      _winAll[pid]=rows.filter(r => !fields.length || fields.some(f => r[f]!=null && String(r[f]).trim()!==''));
+      const _col=(cfg.monthWindow&&cfg.monthWindow.col)||'Date';
+      _winAll[pid]=_gpmKeepPending(pid, rows.filter(r => !fields.length || fields.some(f => r[f]!=null && String(r[f]).trim()!=='')), function(r){
+        const v=String(r[_col]==null?'':r[_col]).slice(0,10);
+        return v>=b.from && v<=b.to;
+      });
       _records[cfg.prefix]=_winAcctFilter(pid);
       try { window.gpmCacheSet(cfg.lsKey, JSON.stringify(_records[cfg.prefix])); } catch(e){}
       _sbLoaded[cfg.prefix]=true;
@@ -19201,7 +19220,7 @@ const GPM_PAGES = {
 
   /* ================== SAP MODULE (r23) ================== */
   const SAP_SET_KEY='gpm_sap_settings', SAP_RUNS_KEY='gpm_sap_runs', SAP_MAP_CACHE='gpm_sap_map_cache';
-  const SAP_DEFAULTS={Company_Code:'2704',Doc_Type:'SA',Currency:'EGP',Sheet_Name:'Zupload (1)',File_Prefix:'GPM_JE',Void_Words:'void,voided,cancel,canceled,cancelled,x,ملغي,ملغى,ملغية,لاغي,الغاء,إلغاء,محذوف,حذف,باطل,باطلة',Turso_Gateway:'https://gpm-turso.sanhorymoustafa.workers.dev'};
+  const SAP_DEFAULTS={Company_Code:'2704',Doc_Type:'SA',Currency:'EGP',Sheet_Name:'Zupload (1)',File_Prefix:'GPM_JE',Void_Words:'void,voided,cancel,canceled,cancelled,x,ملغي,ملغى,ملغية,لاغي,الغاء,إلغاء,محذوف,حذف,باطل,باطلة',Turso_Gateway:'https://gpm.sanhorymoustafa.workers.dev'};
   const SAP_SOURCES=[
     {key:'dailyInvoice',table:'Daily_Invoice',label:'فاتورة يومية',shortLabel:'فاتورة',refPrefix:'DI',typeField:'Type_Revenue',payField:'Payment_Methods',refField:'Check_No',custField:'Customer',amtField:'Total',voidField:'Void',actionField:'Action'},
     {key:'hocOwner',table:'head_office_collection_Owner_Intrest_Diff',label:'تحصيل المركز الرئيسي - فروق فوائد المالك',shortLabel:'تحصيل فروق فوائد',refPrefix:'HCO',typeField:'Service_Type',payField:'Payment_method',refField:'Check_Number',custField:'Customer_Name',amtField:'Total'},
@@ -19211,7 +19230,19 @@ const GPM_PAGES = {
 
   function _sapLsGet(k,d){ try{ const v=localStorage.getItem(k); return v?JSON.parse(v):d; }catch(e){ return d; } }
   function _sapLsSet(k,v){ try{ localStorage.setItem(k,JSON.stringify(v)); return true; }catch(e){ return false; } }
-  function _sapSettings(){ return Object.assign({},SAP_DEFAULTS,_sapLsGet(SAP_SET_KEY,{})||{}); }
+  /* الرابط القديم اتغير اسمه — لو محفوط عند حد كنسخة قديمة من الافتراضي، بنحوّله للجديد.
+     أي رابط تاني المستخدم كاتبه بنفسه مابنلمسهوش. */
+  const SAP_OBSOLETE_GW='https://gpm-turso.sanhorymoustafa.workers.dev';
+  function _sapGwObsolete(v){ return String(v||'').trim().replace(/\/+$/,'')===SAP_OBSOLETE_GW; }
+  function _sapSettings(){
+    const saved=_sapLsGet(SAP_SET_KEY,{})||{};
+    const o=Object.assign({},SAP_DEFAULTS,saved);
+    if(_sapGwObsolete(o.Turso_Gateway)){
+      o.Turso_Gateway=SAP_DEFAULTS.Turso_Gateway;
+      try{ _sapLsSet(SAP_SET_KEY,Object.assign({},saved,{Turso_Gateway:SAP_DEFAULTS.Turso_Gateway})); }catch(e){}
+    }
+    return o;
+  }
   function _sapSrcDef(k){ return SAP_SOURCES.filter(function(s){return s.key===k})[0]||null; }
   function _sapNorm(v){ return String(v==null?'':v).trim().toLowerCase().replace(/\s+/g,' '); }
   function _sapSrcKey(v){
@@ -19278,7 +19309,12 @@ const GPM_PAGES = {
   function _sapGwErrText(e){
     const c=e&&(e.code||e.message);
     if(c==='gateway_not_configured') return 'رابط الـ Worker مش متظبط';
-    if(c==='session_expired') return 'الجلسة انتهت — ادخل تاني';
+    if(c==='session_expired') return 'مفيش جلسة في البرنامج — سجّل دخول تاني';
+    if(c==='no_p2_session') return 'مفيش جلسة للمشروع التاني — سجّل دخول تاني';
+    if(c==='auth_required') return 'الطلب راح من غير توكن — الجلسة مش متمسكة، سجّل دخول تاني';
+    if(c==='invalid_token') return 'الـ Worker رفض التوكن — منتهي أو مش بتاع المشروع اللي بيتحقق منه';
+    if(c==='auth_upstream') return 'الـ Worker مش قادر يتحقق من الجلسة مع سوبابيز دلوقتي';
+    if(c==='network') return 'مفيش اتصال بالسيرفر — الشبكة أو رابط الـ Worker';
     if(c==='not_allowed') return 'الإيميل مش مسموح له';
     if(c==='sdk_missing') return 'مكتبة الاتصال مش محملة';
     if(c==='wrong_url') return 'رابط الـ Worker غلط';
@@ -19736,6 +19772,8 @@ const GPM_PAGES = {
     h+='<label style="flex:1;min-width:280px">كلمات الإلغاء (مفصولة بفاصلة) '+inp('Void_Words',s.Void_Words,320)+'</label>';
     h+='<label style="flex:1;min-width:320px">Turso Gateway (رابط الـ Worker) '+inp('Turso_Gateway',s.Turso_Gateway,320)+'</label>';
     h+='<button class="fs-btn fs-btn-primary" style="padding:5px 12px" onclick="GPM.sapSaveSettings()">حفظ</button>';
+    h+='<button class="fs-btn" style="padding:5px 12px;background:#0f766e;color:#fff;border-color:#115e59" onclick="GPM.sapTestRules()" title="قراءة فقط — بتروح للـ Worker بجلسة المشروع التاني وتقرا القواعد، وماتحفظش حاجة">🔍 اختبار الاتصال بالقواعد</button>';
+    h+='<button class="fs-btn" style="padding:5px 12px;background:#1e293b;color:#fff;border-color:#0f172a" onclick="GPM.gwDiag()" title="من غير أي مفتاح ومن غير أي حفظ: بيقول فيه جلسة للمشروع التاني ولا لأ">🔍 تشخيص جلسة المشروع التاني</button>';
     h+='<button class="fs-btn" style="padding:5px 12px;background:#334155;color:#fff;border-color:#1e293b" onclick="GPM.sapCopyRules()" title="ينسخ القواعد اللي في سوبابيز لتيرسو مرة واحدة">⬆️ نسخ القواعد من سوبابيز</button>';
     h+='<span id="sapSetStatus" style="font-size:12px;color:#0f766e"></span>';
     h+='</div>';
@@ -19780,6 +19818,23 @@ const GPM_PAGES = {
     return {ok:failed===0,added:added,skipped:skipped,failed:failed,total:src.length};
   }
 
+  /* قراءة فقط — بتتأكد إن القواعد بتتقرا من تيرسو وبتوري أحدث كام قاعدة،
+     وماتلمسش جدول الصفحة ولا السطر المحفوظ محلياً */
+  async function _sapTestRules(){
+    const st=document.getElementById('sapSetStatus');
+    const say=function(t,ok){ if(st){ st.textContent=t; st.style.color=ok?'#0f766e':'#b91c1c'; } };
+    say('جاري قراءة القواعد من تيرسو...',true);
+    let rows=[];
+    try { rows=await _sapRulesFromTurso(); }
+    catch(e){ say('❌ مش قادر أقرا من تيرسو: '+_sapGwErrText(e),false); return {ok:false,error:'turso_read'}; }
+    const n=rows.length;
+    const head=rows.slice(0,3).map(function(r){
+      return (r.Source||'—')+' · '+(r.Match_Payment||'كل المدفوعات')+' · '+(r.Debit_Account||'—')+' → '+(r.Credit_Account||'—');
+    }).join('  ||  ');
+    say((n?'✅':'⚠️')+' الاتصال تمام — '+n+' قاعدة في تيرسو'+(head?(' · أحدث '+Math.min(3,n)+': '+head):' — الجدول فاضي'),n>0);
+    return {ok:true,count:n};
+  }
+
   function _sapSaveSettings(){
     const ids=['Company_Code','Doc_Type','Currency','Sheet_Name','File_Prefix','Void_Words','Turso_Gateway'];
     const obj=_sapSettings();
@@ -19806,6 +19861,7 @@ const GPM_PAGES = {
     const r=rows[0]||{};
     const obj=_sapSettings();
     ['Company_Code','Doc_Type','Currency','Sheet_Name','File_Prefix','Void_Words','Turso_Gateway'].forEach(function(k){ if(r[k]!=null && String(r[k]).trim()!=='') obj[k]=String(r[k]).trim(); });
+    if(_sapGwObsolete(obj.Turso_Gateway)) obj.Turso_Gateway=SAP_DEFAULTS.Turso_Gateway;
     _sapLsSet(SAP_SET_KEY,obj);
     ['Company_Code','Doc_Type','Currency','Sheet_Name','File_Prefix','Void_Words','Turso_Gateway'].forEach(function(k){
       const e=document.getElementById('sapSet_'+k); if(e) e.value=obj[k];
@@ -19817,17 +19873,66 @@ const GPM_PAGES = {
   /* ================== TURSO GATEWAY CLIENT (r25) ================== */
   function _gwUrl(){ return String(_sapSettings().Turso_Gateway||'').trim().replace(/\/+$/,''); }
   function _gwConfigured(){ return !!_gwUrl(); }
+  /* المشروع اللي الـ Worker بيتحقق منه هو المشروع التاني (dudpsvamkgickjuvyyvk).
+     بنستخدم جلسة المشروع ده بس: مفيش تبديل لمشروع تاني، ومفيش إعادة محاولة تلقائية
+     لأي طلب — لا قراءة ولا كتابة. */
+  const GW_PROJ2_REF='dudpsvamkgickjuvyyvk';
+  function _gwProjRef(u){ const m=String(u||'').match(/https:\/\/([a-z0-9]+)\.supabase\.co/i); return m?m[1]:''; }
+  function _jwtRef(t){
+    try{
+      const p=String(t||'').split('.')[1]; if(!p) return '';
+      let b=p.replace(/-/g,'+').replace(/_/g,'/');
+      while(b.length%4) b+='=';
+      return String(JSON.parse(atob(b)).ref||'');
+    }catch(e){ return ''; }
+  }
+  async function _gwSession(){
+    let cl=null;
+    try{ cl=(typeof _sb2!=='undefined')?_sb2:null; }catch(e){ cl=null; }
+    if(!cl){ const e=new Error('sdk_missing'); e.code='sdk_missing'; throw e; }
+    let tk='';
+    try{ const ss=await cl.auth.getSession(); tk=(ss&&ss.data&&ss.data.session&&ss.data.session.access_token)||''; }catch(e){}
+    if(!tk){ const e=new Error('no_project2_session'); e.code='no_p2_session'; throw e; }
+    return tk;
+  }
+  /* تشخيص محلي بحت: مابيروحش للشبكة ولا بيحفظ أي حاجة، ومابيعرضش أي توكن */
+  async function _gwDiag(){
+    const out={workerUrl:_gwUrl(), project:GW_PROJ2_REF, session:false, tokenProject:'', ok:false, summary:''};
+    let tk='';
+    try{
+      const cl=(typeof _sb2!=='undefined')?_sb2:null;
+      if(cl){ const ss=await cl.auth.getSession(); tk=(ss&&ss.data&&ss.data.session&&ss.data.session.access_token)||''; }
+    }catch(e){}
+    out.session=!!tk; out.tokenProject=tk?_jwtRef(tk):'';
+    if(!tk){
+      out.summary='❌ مفيش جلسة للمشروع التاني في البرنامج — سجّل دخول تاني';
+    } else if(out.tokenProject && out.tokenProject!==GW_PROJ2_REF){
+      out.summary='⚠️ الجلسة المحفوظة مش بتاعة المشروع التاني — سجّل خروج ودخول تاني';
+    } else {
+      out.ok=true;
+      out.summary='✅ جلسة المشروع التاني موجودة ('+GW_PROJ2_REF+') — هي اللي بتتبعت للـ Worker';
+    }
+    out.summary+=' · الـ Worker: '+(out.workerUrl||'الربط مش متظبط');
+    return out;
+  }
+  async function gwDiag(){
+    const d=await _gwDiag();
+    const st=document.getElementById('sapSetStatus');
+    if(st){ st.textContent=d.summary; st.style.color=d.ok?'#0f766e':'#b91c1c'; }
+    return d;
+  }
+
   async function _gwGet(path, params){
     const base=_gwUrl();
     if(!base) { const e=new Error('gateway_not_configured'); e.code='gateway_not_configured'; throw e; }
-    let token='';
-    try { const s=await _sb.auth.getSession(); token=(s&&s.data&&s.data.session&&s.data.session.access_token)||''; } catch(e){}
-    if(!token){ const e=new Error('no_session'); e.code='session_expired'; throw e; }
+    const token=await _gwSession();
     const qs=Object.keys(params||{}).filter(function(k){ return params[k]!==''&&params[k]!=null; })
       .map(function(k){ return encodeURIComponent(k)+'='+encodeURIComponent(params[k]); }).join('&');
-    const r=await fetch(base+path+(qs?('?'+qs):''), { headers:{ Authorization:'Bearer '+token } });
+    let r;
+    try { r=await fetch(base+path+(qs?('?'+qs):''), { headers:{ Authorization:'Bearer '+token } }); }
+    catch(_n){ const e=new Error('network'); e.code='network'; throw e; }
     let j={}; try { j=await r.json(); } catch(e){}
-    if(r.status===401){ const e=new Error('session_expired'); e.code='session_expired'; throw e; }
+    if(r.status===401){ const _c=(j&&j.error)||''; const e=new Error(_c||'invalid_token'); e.code=(_c==='auth_required'?'auth_required':'invalid_token'); throw e; }
     if(r.status===403){ const e=new Error('not_allowed'); e.code='not_allowed'; throw e; }
     if(r.status===404){ const e=new Error('wrong_url'); e.code='wrong_url'; throw e; }
     if(!r.ok){ const e=new Error(j.detail||j.error||('HTTP '+r.status)); e.code=(j.error||'http_'+r.status); throw e; }
@@ -19852,17 +19957,16 @@ const GPM_PAGES = {
   async function _gwPost(path, params, body){
     const base=_gwUrl();
     if(!base){ const e=new Error('gateway_not_configured'); e.code='gateway_not_configured'; throw e; }
-    if(typeof _sb==='undefined' || !_sb){ const e=new Error('sdk_missing'); e.code='sdk_missing'; throw e; }
-    let token='';
-    try { const s=await _sb.auth.getSession(); token=(s&&s.data&&s.data.session&&s.data.session.access_token)||''; } catch(e){}
-    if(!token){ const e=new Error('session_expired'); e.code='session_expired'; throw e; }
+    const token=await _gwSession();
     const qs=Object.keys(params||{}).filter(function(k){ return params[k]!==''&&params[k]!=null; })
       .map(function(k){ return encodeURIComponent(k)+'='+encodeURIComponent(params[k]); }).join('&');
-    const r=await fetch(base+path+(qs?('?'+qs):''), { method:'POST',
+    let r;
+    try { r=await fetch(base+path+(qs?('?'+qs):''), { method:'POST',
       headers:{ Authorization:'Bearer '+token, 'Content-Type':'application/json' },
-      body: JSON.stringify(body||{}) });
+      body: JSON.stringify(body||{}) }); }
+    catch(_n){ const e=new Error('network'); e.code='network'; throw e; }
     let j={}; try { j=await r.json(); } catch(e){}
-    if(r.status===401){ const e=new Error('session_expired'); e.code='session_expired'; throw e; }
+    if(r.status===401){ const _c=(j&&j.error)||''; const e=new Error(_c||'invalid_token'); e.code=(_c==='auth_required'?'auth_required':'invalid_token'); throw e; }
     if(r.status===403){ const e=new Error('not_allowed'); e.code='not_allowed'; throw e; }
     if(r.status===404){ const e=new Error('wrong_url'); e.code='wrong_url'; throw e; }
     if(!r.ok){ const e=new Error(j.detail||j.error||('HTTP '+r.status)); e.code=(j.error||'http_'+r.status); throw e; }
@@ -19892,10 +19996,12 @@ const GPM_PAGES = {
     }
     if(err && (err.code==='wrong_url'||err.message==='wrong_url')){
       return '<div class="sap-box sap-bad"><b>الرابط اللي في خانة Turso Gateway مش بتاع الـ Worker.</b>'
-        +'<div style="margin-top:4px">لازم يكون زي <b>https://gpm-turso.sanhorymoustafa.workers.dev</b> من غير أي زيادة في آخره. عدّله في صفحة <b>ربط حسابات SAP</b>.</div></div>';
+        +'<div style="margin-top:4px">لازم يكون زي <b>https://gpm.sanhorymoustafa.workers.dev</b> من غير أي زيادة في آخره. عدّله في صفحة <b>ربط حسابات SAP</b>.</div></div>';
     }
-    if(err && (err.code==='session_expired'||err.message==='session_expired')){
-      return '<div class="sap-box sap-bad"><b>الجلسة انتهت.</b> لازم تدخل تاني عشان الصفحة تقرا البيانات.'
+    const _authCodes=['session_expired','no_p2_session','auth_required','invalid_token','auth_upstream'];
+    if(err && _authCodes.indexOf(err.code||err.message)>-1){
+      return '<div class="sap-box sap-bad"><b>مش قادر أقرا البيانات — مشكلة في جلسة المشروع التاني.</b>'
+        +'<div style="margin-top:4px">'+_sapEsc(_sapGwErrText(err))+'</div>'
         +'<div style="margin-top:6px"><button class="fs-btn fs-btn-primary" onclick="GPM.gwRelogin()">تسجيل الدخول من جديد</button></div></div>';
     }
     return '<div class="sap-box sap-bad"><b>مش عارف أقرا البيانات.</b><div style="margin-top:4px">'+_sapEsc((err&&err.message)||String(err))+'</div>'
@@ -20067,7 +20173,7 @@ const GPM_PAGES = {
     sapUploadCheck:_sapUploadCheck, sapUploadGo:_sapUploadGo,
     sapAnalysisRefresh:_sapAnalysisRefresh, sapRecon:_sapRecon,
     sapSaveSapTotals:_sapSaveSapTotals, sapSaveSettings:_sapSaveSettings,
-    gwHistRun:_gwHistRun, gwSapGlRun:_gwSapGlRun, gwRelogin:_gwRelogin, winGo:winGo, winPick:winPick, winAcct:winAcct, winAcctGo:winAcctGo, sapCopyRules:_sapCopyRules
+    gwHistRun:_gwHistRun, gwSapGlRun:_gwSapGlRun, gwRelogin:_gwRelogin, winGo:winGo, winPick:winPick, winAcct:winAcct, winAcctGo:winAcctGo, sapCopyRules:_sapCopyRules, sapTestRules:_sapTestRules, gwDiag:gwDiag
   });
 
   // ─── Backwards-compat: create open<Xxx>Page() and close<Xxx>Page() globals ───
